@@ -28,37 +28,37 @@
     </header>
 
     <!-- Contenido Principal Centrado (Tarjeta de Login) -->
-<main class="login-main">
-    <div class="login-card">
-        <div class="login-header">
-            <h2>Panel Administrador</h2>
-            <p>Ingresa tus credenciales para administrar el banco de imágenes AVSEC</p>
+    <main class="login-main">
+        <div class="login-card">
+            <div class="login-header">
+                <h2>Panel Administrador</h2>
+                <p>Ingresa tus credenciales para administrar el banco de imágenes AVSEC</p>
+            </div>
+
+            <form id="login-form" class="login-form">
+                <div class="login-field">
+                    <label for="usuario">Usuario</label>
+                    <input type="text" id="usuario" placeholder="Ej: admin_avsec" required>
+                </div>
+                <div class="login-field">
+                    <label for="password">Contraseña</label>
+                    <input type="password" id="password" placeholder="••••••••" required>
+                </div>
+
+                <div id="error-msg" class="hidden mensaje-error">
+                    Usuario o contraseña incorrectos.
+                </div>
+
+                <button type="submit" class="login-submit">
+                    Ingresar al Panel
+                </button>
+            </form>
+
+            <div class="login-footer-link">
+                <a href="index.html">← Volver al Simulador</a>
+            </div>
         </div>
-
-        <form id="login-form" class="login-form">
-            <div class="login-field">
-                <label for="usuario">Usuario</label>
-                <input type="text" id="usuario" placeholder="Ej: admin_avsec" required>
-            </div>
-            <div class="login-field">
-                <label for="password">Contraseña</label>
-                <input type="password" id="password" placeholder="••••••••" required>
-            </div>
-
-            <div id="error-msg" class="hidden text-rose-500 text-xs text-center font-medium">
-                ⚠️ Usuario o contraseña incorrectos.
-            </div>
-
-            <button type="submit" class="login-submit">
-                Ingresar al Panel
-            </button>
-        </form>
-
-        <div class="login-footer-link">
-            <a href="index.html">← Volver al Simulador</a>
-        </div>
-    </div>
-</main>
+    </main>
 
     <!-- Footer General -->
     <footer class="footer-app">
@@ -68,13 +68,13 @@
     <!-- Script de Autenticación en /js -->
     <script src="js/auth.js"></script>
     <script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch((err) => {
-        console.error('Error al registrar el Service Worker:', err);
-      });
-    });
-  }
-</script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch((err) => {
+                    console.error('Error al registrar el Service Worker:', err);
+                });
+            });
+        }
+    </script>
 </body>
 </html>

@@ -11,14 +11,14 @@
     <link rel="stylesheet" href="css/estilos.css">
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#1e293b">
-    
+
     <!-- Script de Autenticación -->
     <script src="js/auth.js"></script>
     <script>
         verificarSesionAdmin();
     </script>
 </head>
-<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col justify-between">
+<body>
 
     <!-- Header Principal -->
     <header class="header-app">
@@ -34,33 +34,33 @@
     </header>
 
     <!-- Contenido Principal Centrado -->
-    <main class="flex-grow flex items-center justify-center p-6">
-        <div class="w-full max-w-4xl bg-slate-800 rounded-xl shadow-2xl border border-slate-700 p-8">
-            
+    <main class="admin-main">
+        <div class="admin-card">
+
             <!-- Encabezado del Formulario con Botón de Cierre de Sesión -->
-            <div class="flex items-center justify-between border-b border-slate-700 pb-4 mb-6">
+            <div class="admin-header">
                 <div>
-                    <h2 class="text-2xl font-bold text-white">Módulo de Carga de Imagenes UIAVSEC</h2>
-                    <p class="text-slate-400 text-sm">Alimenta la base de datos del simulador con articulos y valores</p>
+                    <h2>Módulo de Carga de Imagenes UIAVSEC</h2>
+                    <p>Alimenta la base de datos del simulador con articulos y valores</p>
                 </div>
-                <div class="flex items-center gap-3">
-                    <span class="bg-blue-600/20 text-blue-400 border border-blue-500/30 text-xs px-3 py-1 rounded-full font-semibold">Admin Panel</span>
-                    <button type="button" onclick="cerrarSesion()" class="bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/30 text-xs px-3 py-1 rounded-lg transition">
+                <div class="admin-header-acciones">
+                    <span class="badge-admin-panel">Admin Panel</span>
+                    <button type="button" onclick="cerrarSesion()" class="btn-cerrar-sesion">
                         Cerrar Sesión
                     </button>
                 </div>
             </div>
 
             <!-- Formulario Principal de Carga -->
-            <form id="form-carga-imagen" class="space-y-5">
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-300 mb-1">Nombre del Artículo / Amenaza</label>
-                        <input type="text" id="nombre-articulo" required placeholder="Ej. Armas, Explosivos..." class="w-full bg-slate-900 border border-slate-700 text-white text-sm rounded-lg p-2.5 focus:border-emerald-500 focus:outline-none">
+            <form id="form-carga-imagen" class="admin-form">
+                <div class="admin-grid-3">
+                    <div class="admin-campo">
+                        <label for="nombre-articulo">Nombre del Artículo / Amenaza</label>
+                        <input type="text" id="nombre-articulo" required placeholder="Ej. Armas, Explosivos..." class="admin-input">
                     </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-300 mb-1">Categoría AVSEC</label>
-                        <select id="categoria-articulo" class="w-full bg-slate-900 border border-slate-700 text-white text-sm rounded-lg p-2.5 focus:border-emerald-500 focus:outline-none">
+                    <div class="admin-campo">
+                        <label for="categoria-articulo">Categoría AVSEC</label>
+                        <select id="categoria-articulo" class="admin-select">
                             <option value="armas">1. Armas</option>
                             <option value="punzocortantes">2. Punzocortantes</option>
                             <option value="sin_filo">3. Sin filo/sin punta</option>
@@ -69,90 +69,94 @@
                             <option value="limpia">Maleta Limpia (Sin Amenaza)</option>
                         </select>
                     </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-300 mb-1">Puntos Posibles (Si Evita/Pasa)</label>
-                        <input type="number" id="valor-puntos" value="10" min="1" max="100" class="w-full bg-slate-900 border border-slate-700 text-white text-sm rounded-lg p-2.5 focus:border-emerald-500 focus:outline-none">
+                    <div class="admin-campo">
+                        <label for="valor-puntos">Puntos Posibles (Si Evita/Pasa)</label>
+                        <input type="number" id="valor-puntos" value="10" min="1" max="100" class="admin-input">
                     </div>
                 </div>
 
                 <!-- Carga de Imagen del Escaneo -->
-                <div>
-                    <label class="block text-xs font-semibold text-slate-300 mb-1">Imagen del Escaneo (Rayos X)</label>
-                    <input type="file" id="input-img-original" accept="image/*" required class="w-full text-sm text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-sky-600 file:text-white hover:file:bg-sky-500 cursor-pointer border border-slate-700 rounded-lg bg-slate-900/50 p-1">
+                <div class="admin-campo">
+                    <label for="input-img-original">Imagen del Escaneo (Rayos X)</label>
+                    <input type="file" id="input-img-original" accept="image/*" required class="admin-file">
                 </div>
 
                 <!-- Módulo de Selección Visual Interactiva (Delimitación) -->
-                <div id="seccion-delimitacion" class="p-4 bg-slate-800/80 rounded-xl border border-slate-700">
-                    <label class="block text-xs font-semibold text-slate-300 mb-2">
-                        🎯 Delimitación Visual del Área (Haz clic y arrastra sobre la maleta para marcar el área del artículo):
+                <div id="seccion-delimitacion" class="admin-delimitacion">
+                    <label class="admin-label">
+                        Delimitación Visual del Área (Haz clic y arrastra sobre la maleta para marcar el área del artículo):
                     </label>
-                    <div id="admin-image-container" class="relative w-full max-w-md mx-auto h-72 bg-slate-900 border border-slate-600 rounded-lg overflow-hidden flex items-center justify-center select-none cursor-crosshair">
-                        <img id="admin-selector-img" src="" class="max-w-full max-h-full object-contain pointer-events-none" style="display: none;">
-                        <div id="admin-selection-box" class="absolute border-2 border-red-500 bg-red-500/20 hidden pointer-events-none"></div>
-                        <div id="placeholder-canvas" class="absolute text-xs text-slate-500 italic pointer-events-none">
+                    <div id="admin-image-container" class="admin-canvas-area">
+                        <img id="admin-selector-img" src="" alt="Vista previa de escaneo" style="display: none;">
+                        <div id="admin-selection-box" class="hidden"></div>
+                        <div id="placeholder-canvas">
                             Sube una imagen de escaneo arriba para seleccionarla visualmente aquí
                         </div>
                     </div>
 
                     <!-- Coordenadas calculadas automáticamente -->
-                    <div class="grid grid-cols-4 gap-2 mt-3">
+                    <div class="admin-coords-grid">
                         <div>
-                            <label class="block text-[10px] text-slate-400">X (%)</label>
-                            <input type="number" step="0.1" id="coord-x" readonly class="w-full bg-slate-900 border border-slate-700 text-emerald-400 text-xs rounded p-1.5 text-center font-mono">
+                            <label for="coord-x">X (%)</label>
+                            <input type="number" step="0.1" id="coord-x" readonly>
                         </div>
                         <div>
-                            <label class="block text-[10px] text-slate-400">Y (%)</label>
-                            <input type="number" step="0.1" id="coord-y" readonly class="w-full bg-slate-900 border border-slate-700 text-emerald-400 text-xs rounded p-1.5 text-center font-mono">
+                            <label for="coord-y">Y (%)</label>
+                            <input type="number" step="0.1" id="coord-y" readonly>
                         </div>
                         <div>
-                            <label class="block text-[10px] text-slate-400">Ancho (%)</label>
-                            <input type="number" step="0.1" id="coord-w" readonly class="w-full bg-slate-900 border border-slate-700 text-emerald-400 text-xs rounded p-1.5 text-center font-mono">
+                            <label for="coord-w">Ancho (%)</label>
+                            <input type="number" step="0.1" id="coord-w" readonly>
                         </div>
                         <div>
-                            <label class="block text-[10px] text-slate-400">Alto (%)</label>
-                            <input type="number" step="0.1" id="coord-h" readonly class="w-full bg-slate-900 border border-slate-700 text-emerald-400 text-xs rounded p-1.5 text-center font-mono">
+                            <label for="coord-h">Alto (%)</label>
+                            <input type="number" step="0.1" id="coord-h" readonly>
                         </div>
                     </div>
                 </div>
 
                 <!-- Botones de Acción -->
-                <div class="flex items-center gap-3 pt-2">
-                    <button type="submit" class="flex-grow py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg transition shadow-lg shadow-emerald-900/20 flex items-center justify-center gap-2">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
+                <div class="admin-botones">
+                    <button type="submit" class="btn-guardar-bd">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path>
+                        </svg>
                         Guardar en la Base de Datos
                     </button>
-                    <button type="button" onclick="limpiarFormulario()" class="py-3 px-5 bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/30 font-semibold rounded-lg transition flex items-center gap-2" title="Vaciar todo el banco de imágenes">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                    <button type="button" onclick="limpiarFormulario()" class="btn-vaciar-bd" title="Vaciar todo el banco de imágenes">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                        </svg>
                         Vaciar Base de Datos
                     </button>
                 </div>
             </form>
 
             <!-- RESUMEN DE CONTROL Y BASE DE DATOS REGISTRADA -->
-            <div class="mt-8 pt-6 border-t border-slate-700/60">
-                <div class="flex items-center justify-between mb-4">
+            <div class="admin-resumen">
+                <div class="admin-resumen-header">
                     <div>
-                        <h3 class="text-base font-semibold text-slate-200">Resumen de Imágenes Almacenadas</h3>
-                        <p class="text-xs text-slate-400">Total de imagenes cargadas para el simulador</p>
+                        <h3>Resumen de Imágenes Almacenadas</h3>
+                        <p>Total de imagenes cargadas para el simulador</p>
                     </div>
-                    <div class="bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 px-3 py-1.5 rounded-lg text-sm font-semibold flex items-center gap-2">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div class="badge-contador-bd">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
                         </svg>
-                        Imágenes Registradas: <span id="contador-total-imagenes" class="text-white font-bold text-base">0</span>
+                        Imágenes Registradas: <span id="contador-total-imagenes">0</span>
                     </div>
                 </div>
 
-                <div class="overflow-x-auto rounded-lg border border-slate-700 bg-slate-900/50 max-h-60 overflow-y-auto">
-                    <table class="w-full text-sm text-left text-slate-300">
-                        <thead class="text-xs text-slate-400 uppercase bg-slate-800/80 sticky top-0 backdrop-blur-sm">
+                <div class="admin-tabla-wrap">
+                    <table class="admin-tabla">
+                        <thead>
                             <tr>
-                                <th scope="col" class="px-4 py-3 text-center">#</th>
-                                <th scope="col" class="px-4 py-3">Artículo</th>
-                                <th scope="col" class="px-4 py-3">Archivo</th>
-                                <th scope="col" class="px-4 py-3">Categoría</th>
-                                <th scope="col" class="px-4 py-3 text-center">Ponderación</th>
-                                <th scope="col" class="px-4 py-3 text-center">Acción</th>
+                                <th scope="col">#</th>
+                                <th scope="col">Artículo</th>
+                                <th scope="col">Archivo</th>
+                                <th scope="col">Categoría</th>
+                                <th scope="col">Ponderación</th>
+                                <th scope="col">Acción</th>
                             </tr>
                         </thead>
                         <tbody id="tabla-escaneos-body">
@@ -171,14 +175,16 @@
     </footer>
 
     <!-- MODAL DE NOTIFICACIÓN -->
-    <div id="modal-notificacion" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm hidden transition-opacity duration-300">
-        <div class="bg-slate-800 border border-slate-700 rounded-xl p-6 max-w-sm w-full mx-4 shadow-2xl text-center">
-            <div class="w-14 h-14 bg-emerald-500/20 text-emerald-400 rounded-full flex items-center justify-center mx-auto mb-4 border border-emerald-500/30">
-                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+    <div id="modal-notificacion" class="modal-notificacion-backdrop hidden">
+        <div class="modal-notificacion-card">
+            <div class="modal-notificacion-icono">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                </svg>
             </div>
-            <h3 class="text-xl font-bold text-white mb-2" id="modal-titulo">¡Imagen Registrada!</h3>
-            <p class="text-slate-300 text-sm mb-6" id="modal-mensaje">El escaneo se guardó correctamente en la base de datos.</p>
-            <button id="btn-cerrar-modal" type="button" onclick="cerrarModalNotificacion()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 px-4 rounded-lg transition-colors">
+            <h3 id="modal-titulo">¡Imagen Registrada!</h3>
+            <p id="modal-mensaje">El escaneo se guardó correctamente en la base de datos.</p>
+            <button id="btn-cerrar-modal" type="button" onclick="cerrarModalNotificacion()" class="modal-notificacion-btn">
                 Aceptar
             </button>
         </div>
@@ -213,13 +219,13 @@
         });
     </script>
     <script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch((err) => {
-        console.error('Error al registrar el Service Worker:', err);
-      });
-    });
-  }
-</script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch((err) => {
+                    console.error('Error al registrar el Service Worker:', err);
+                });
+            });
+        }
+    </script>
 </body>
 </html>
