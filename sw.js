@@ -1,4 +1,4 @@
-const CACHE_NAME = 'simulador-rx-uiavsec-v1';
+const CACHE_NAME = 'simulador-rx-uiavsec-v3';
 const ARCHIVOS_CACHE = [
   './',
   './index.html',
@@ -10,8 +10,9 @@ const ARCHIVOS_CACHE = [
   './js/auth.js',
   './manifest.json',
   './icono.ico',
-  './img/icon-192.png',
-  './img/icon-512.png'
+  './img/favicon.ico',
+  './img/android-chrome-192x192.png',
+  './img/android-chrome-512x512.png'
 ];
 
 self.addEventListener('install', (event) => {
