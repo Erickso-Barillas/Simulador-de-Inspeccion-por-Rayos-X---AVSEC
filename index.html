@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Inspección AVSEC - Rayos X</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Librería jsPDF para generación de reportes en PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <link rel="stylesheet" href="css/estilos.css">
+    <link rel="icon" type="image/x-icon" href="./icono.ico">
+    <link rel="shortcut icon" type="image/x-icon" href="./icono.ico">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1e293b">
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col justify-between">
+
+    <!-- Header Principal -->
+    <header class="header-app">
+        <div class="logo-area">
+            <span class="dot-status"></span>
+            <h1>SIMULADOR DE INSPECCIÓN POR RAYOS X - AVSEC</h1>
+        </div>
+
+        <div class="header-derecha" style="display: flex; align-items: center; gap: 15px;">
+            <div id="badge-operador" class="badge-operador hidden">
+                <span>Operador:</span>
+                <strong id="header-nombre-operador">-</strong>
+            </div>
+
+            <!-- Botón de Acceso a Administración -->
+            <a href="login.html" class="btn-admin-access" title="Acceso al Panel de Administración">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                </svg>
+                <span>Administración</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- PANTALLA 1: ACCESO EVALUADOR -->
+    <section id="pantalla-login-evaluador" class="pantalla activa">
+        <div class="card-login">
+            <div class="icon-lock">🔒</div>
+            <h2>Acceso de Seguridad</h2>
+            <p class="subtitle">Ingrese la clave del evaluador para habilitar el examen</p>
+            
+            <form id="form-login-evaluador" onsubmit="validarClaveEvaluador(event)">
+                <div class="grupo-input">
+                    <label for="clave-evaluador">Contraseña de Acceso:</label>
+                    <input type="password" id="clave-evaluador" placeholder="••••••••" required autocomplete="off">
+                </div>
+                <div id="error-evaluador" class="mensaje-error hidden">⚠️ Clave incorrecta. Intente nuevamente.</div>
+                <button type="submit" class="btn btn-primary">Validar Clave</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- PANTALLA 2: INSTRUCCIONES Y REGISTRO DE OPERADOR -->
+    <section id="pantalla-instrucciones" class="pantalla">
+        <div class="poster-container">
+            <div class="poster-header">
+                <div class="uiavsec-emblem">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                        <path d="M12 8v4m0 4h.01"></path>
+                    </svg>
+                </div>
+                <h2>EVALUACIÓN PARA OPERADORES DE EQUIPOS DE RAYOS X</h2>
+                <span class="version-badge">UIAVSEC</span>
+            </div>
+
+            <div class="box-instrucciones">
+                <div class="box-title-banner">
+                    <h3>INSTRUCCIONES DE OPERACIÓN</h3>
+                </div>
+                <p class="intro-texto">Tu trabajo consiste en revisar atentamente las maletas que irán pasando por la pantalla del equipo de Rayos X:</p>
+                
+                <ul class="lista-instrucciones">
+                    <li class="item-instruccion">
+                        <div class="status-indicator check-icon">✓</div>
+                        <div class="content-instruccion">
+                            <p><strong>Si la maleta está LIMPIA y no lleva nada peligroso:</strong></p>
+                            <p>Haz clic en el botón verde <span class="badge-btn badge-green">MALETA LIMPIA</span>.</p>
+                        </div>
+                    </li>
+
+                    <li class="item-instruccion">
+                        <div class="status-indicator alert-icon">⚠️</div>
+                        <div class="content-instruccion">
+                            <p><strong>Si ves un objeto peligroso (Armas, Punzocortantes, Sin punta y sin filo, Explosivos e inflamables, Químicos y Tóxicos):</strong></p>
+                            <p>Haz clic en el botón rojo <span class="badge-btn badge-red">MANDAR A INSPECCIÓN</span> y luego haz clic sobre el objeto peligroso dentro de la maleta.</p>
+                        </div>
+                    </li>
+
+                    <li class="item-instruccion">
+                        <div class="status-indicator pause-icon">⏸</div>
+                        <div class="content-instruccion">
+                            <p><strong>¿Necesitas detener la imagen un momento?</strong></p>
+                            <p>Presiona la <strong>Barra Espaciadora</strong> para congelar la imagen por 3 segundos (máximo 1 vez por maleta).</p>
+                        </div>
+                    </li>
+                </ul>
+
+                <div class="nota-importante-card">
+                    <span class="bulb-icon">💡</span>
+                    <p><strong>Consejo importante:</strong> Observa con mucha atención antes de marcar. Marca solo si estás seguro de lo que ves.</p>
+                </div>
+            </div>
+
+            <form id="form-registro-operador" class="form-poster" onsubmit="iniciarPruebaOperador(event)">
+                <div class="check-terminos">
+                    <input type="checkbox" id="check-comprension" required>
+                    <label for="check-comprension">He leído detenidamente las instrucciones y las comprendo.</label>
+                </div>
+
+                <div class="grupo-input">
+                    <label for="nombre-operador">Nombre Completo del Evaluado:</label>
+                    <input type="text" id="nombre-operador" placeholder="Escriba su nombre y apellido" required autocomplete="off">
+                </div>
+
+                <button type="submit" class="btn-iniciar-evaluacion">
+                    <span>INICIAR EVALUACIÓN</span>
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- PANTALLA 3: SIMULADOR DE RAYOS X -->
+    <section id="pantalla-simulador" class="pantalla">
+        <div class="barra-controles-top">
+            <div class="info-progreso">
+                <span>Progreso:</span>
+                <strong id="contador-maletas">1 / 10</strong>
+            </div>
+            <div class="info-tecla">
+                Presiona <kbd>LA BARRA ESPACIADORA</kbd> para congelar la imagen (3s)
+            </div>
+        </div>
+
+        <div id="visor-rx" class="visor-rx">
+            <div id="badge-pausa" class="badge-pausa hidden">PAUSA ACTIVA (3s)</div>
+            <div id="overlay-instruccion-clic" class="overlay-instruccion hidden">
+                👉 HAZ CLIC SOBRE EL OBJETO PELIGROSO EN LA MALETA
+            </div>
+            <div id="contenedor-maleta" class="contenedor-maleta">
+                <img id="img-maleta" src="" alt="Equipaje Rayos X">
+            </div>
+        </div>
+
+        <div class="panel-acciones">
+            <button id="btn-limpia" class="btn-accion btn-limpia" onclick="evaluarRespuesta('LIMPIA')">
+                ✓ MALETA LIMPIA
+            </button>
+            <button id="btn-inspeccion" class="btn-accion btn-inspeccion" onclick="evaluarRespuesta('INSPECCION')">
+                ⚠️ MANDAR A INSPECCIÓN
+            </button>
+        </div>
+    </section>
+
+    <!-- PANTALLA 4: RESULTADOS Y REPORTE (ESTRUCTURA UNIFICADA) -->
+<section id="pantalla-resultados" class="pantalla">
+    <div class="tarjeta-resultados">
+        <div style="font-size: 3rem; margin-bottom: 12px;">🏆</div>
+        <div>
+            <h2 style="font-size: 1.6rem; font-weight: 700; color: #ffffff;">Evaluación Finalizada</h2>
+            <p style="color: #94a3b8; font-size: 0.9rem; margin-top: 4px;">Resumen de desempeño en inspección de equipaje</p>
+        </div>
+
+        <div class="resumen-grid">
+            <div class="resumen-caja">
+                <span style="font-size: 0.75rem; color: #94a3b8; display: block; margin-bottom: 6px; text-transform: uppercase; font-weight: 600;">Operador Evaluado</span>
+                <span id="res-nombre-operador" style="font-size: 1.2rem; font-weight: 700; color: #10b981;">---</span>
+            </div>
+            <div class="resumen-caja">
+                <span style="font-size: 0.75rem; color: #94a3b8; display: block; margin-bottom: 6px; text-transform: uppercase; font-weight: 600;">Calificación Final</span>
+                <span id="res-porcentaje" style="font-size: 1.4rem; font-weight: 700; color: #10b981;">0%</span>
+            </div>
+        </div>
+
+        <div class="acciones-resultados">
+            <button type="button" onclick="descargarReportePDF()" class="btn btn-primary">
+                📄 Descargar Certificado PDF
+            </button>
+            <button type="button" onclick="reiniciarAEvaluacion()" class="btn btn-secondary">
+                🔄 Nueva Prueba
+            </button>
+        </div>
+    </div>
+</section>
+
+    <!-- Footer General -->
+    <footer class="footer-app">
+       © 2026 -  Simulador de Inspección por Rayos X UIAVSEC | Autor: <strong>Ericson Barillas</strong>
+    </footer>
+
+    <!-- Script JavaScript principal -->
+    <script src="js/app.js"></script>
+    <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch((err) => {
+        console.error('Error al registrar el Service Worker:', err);
+      });
+    });
+  }
+</script>
+</body>
+</html>

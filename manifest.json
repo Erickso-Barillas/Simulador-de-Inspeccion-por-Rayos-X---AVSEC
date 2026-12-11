@@ -1,0 +1,22 @@
+{
+  "name": "Simulador de Inspección por Rayos X - UIAVSEC",
+  "short_name": "Simulador RX",
+  "description": "Simulador de inspección por rayos X para operadores AVSEC",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#1e293b",
+  "icons": [
+    {
+      "src": "img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

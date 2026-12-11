@@ -1,0 +1,20 @@
+{
+  "name": "simulador-rayos-x",
+  "version": "2.0.0",
+  "description": "Simulador portátil de rayos X",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win portable"
+  },
+  "build": {
+    "win": {
+      "target": "portable",
+      "icon": "icono.ico"
+    }
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  }
+}
