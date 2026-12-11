@@ -1,4 +1,4 @@
-const CACHE_NAME = 'simulador-rx-uiavsec-v3';
+const CACHE_NAME = 'simulador-rx-uiavsec-v4';
 const ARCHIVOS_CACHE = [
   './',
   './index.html',
