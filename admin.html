@@ -71,7 +71,7 @@
                     </div>
                     <div class="admin-campo">
                         <label for="valor-puntos">Puntos Posibles (Si Evita/Pasa)</label>
-                        <input type="number" id="valor-puntos" value="10" min="1" max="100" class="admin-input">
+                        <input type="number" id="valor-puntos" value="10" min="0" max="100" class="admin-input">
                     </div>
                 </div>
 
@@ -198,24 +198,35 @@
         document.addEventListener('DOMContentLoaded', () => {
             const selectCategoria = document.getElementById('categoria-articulo');
             const inputNombreArticulo = document.getElementById('nombre-articulo');
+            const inputPuntos = document.getElementById('valor-puntos');
             const seccionDelimitacion = document.getElementById('seccion-delimitacion');
 
-            function actualizarFormularioPorCategoria() {
+            let ultimoValorPuntos = inputPuntos.value || '10';
+
+            function manejarCambioCategoria() {
                 const cat = selectCategoria.value;
 
                 if (cat === 'limpia') {
+                    if (inputPuntos.value !== '0') {
+                        ultimoValorPuntos = inputPuntos.value || '10';
+                    }
                     if (seccionDelimitacion) seccionDelimitacion.style.display = 'none';
                     inputNombreArticulo.value = 'Sin Amenaza';
                     inputNombreArticulo.readOnly = true;
+                    inputPuntos.value = 0;
                 } else {
                     if (seccionDelimitacion) seccionDelimitacion.style.display = 'block';
                     inputNombreArticulo.readOnly = false;
-                    if (inputNombreArticulo.value === 'Sin Amenaza') inputNombreArticulo.value = '';
+                    if (inputNombreArticulo.value === 'Sin Amenaza') {
+                        inputNombreArticulo.value = '';
+                    }
+                    if (Number(inputPuntos.value) === 0) {
+                        inputPuntos.value = ultimoValorPuntos;
+                    }
                 }
             }
 
-            selectCategoria.addEventListener('change', actualizarFormularioPorCategoria);
-            actualizarFormularioPorCategoria();
+            selectCategoria.addEventListener('change', manejarCambioCategoria);
         });
     </script>
     <script>
