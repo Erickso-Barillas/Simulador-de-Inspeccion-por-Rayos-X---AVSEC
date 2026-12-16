@@ -7,6 +7,19 @@ let startX = 0, startY = 0;
 let currentX = 0, currentY = 0;
 let zonaSeleccionadaGlobal = null;
 
+function obtenerPuntosDesdeInput() {
+    const inputPuntos = document.getElementById('valor-puntos');
+    if (!inputPuntos) return 0;
+
+    const raw = String(inputPuntos.value ?? '').trim();
+    if (raw === '') return 0;
+
+    const parsed = parseInt(raw, 10);
+    if (Number.isNaN(parsed)) return 0;
+
+    return Math.max(0, Math.min(100, parsed));
+}
+
 function abrirDB() {
     return new Promise((resolve, reject) => {
         const request = indexedDB.open(DB_NAME, DB_VERSION);
@@ -62,7 +75,7 @@ async function obtenerTodasImagenesDB() {
         const request = store.getAll();
         request.onsuccess = () => {
             const datos = request.result || [];
-            datos.sort((a, b) => 
+            datos.sort((a, b) =>
                 (a.nombreArchivoOriginal || '').localeCompare(b.nombreArchivoOriginal || '', undefined, { numeric: true, sensitivity: 'base' })
             );
             resolve(datos);
@@ -74,7 +87,7 @@ async function obtenerTodasImagenesDB() {
 document.addEventListener('DOMContentLoaded', () => {
     actualizarResumenTabla();
     inicializarSelectorInteractivo();
-    
+
     const btnCerrar = document.getElementById('btn-cerrar-modal');
     if (btnCerrar) btnCerrar.addEventListener('click', cerrarModalNotificacion);
 });
@@ -219,12 +232,14 @@ document.getElementById('form-carga-imagen')?.addEventListener('submit', async f
         zonaFinal = zonaSeleccionadaGlobal || { x: 20, y: 50, ancho: 40, alto: 30 };
     }
 
+    const puntosAsignados = obtenerPuntosDesdeInput();
+
     const nuevoRegistro = {
         id: `img_${Date.now()}`,
         nombreArchivoOriginal: inputOrig.name,
         nombreArticulo: document.getElementById('nombre-articulo').value.trim() || 'Sin Nombre',
         categoria: categoria,
-        puntosPosibles: parseInt(document.getElementById('valor-puntos').value, 10) || 10,
+        puntosPosibles: puntosAsignados,
         esAmenaza: (categoria !== 'limpia'),
         imagenOriginal: imgBase64,
         zonaRestringida: zonaFinal
@@ -235,8 +250,8 @@ document.getElementById('form-carga-imagen')?.addEventListener('submit', async f
         await actualizarResumenTabla();
 
         mostrarModalNotificacion(
-            "¡Escaneo Integrado!", 
-            `La imagen "<b>${nuevoRegistro.nombreArticulo}</b>" fue guardada con éxito.<br>Categoría: <b>${categoria.toUpperCase()}</b>`,
+            "¡Escaneo Integrado!",
+            `La imagen "<b>${nuevoRegistro.nombreArticulo}</b>" fue guardada con éxito.<br>Categoría: <b>${categoria.toUpperCase()}</b><br>Puntos asignados: <b>${puntosAsignados} pts</b>`,
             true
         );
 
@@ -280,11 +295,11 @@ function limpiarFormularioCampos() {
 async function actualizarResumenTabla() {
     const totalElem = document.getElementById('contador-total-imagenes');
     const tbodyElem = document.getElementById('tabla-escaneos-body');
-    
+
     try {
         const registros = await obtenerTodasImagenesDB();
         if (totalElem) totalElem.innerText = registros.length;
-        
+
         if (tbodyElem) {
             if (registros.length === 0) {
                 tbodyElem.innerHTML = `
@@ -298,13 +313,14 @@ async function actualizarResumenTabla() {
 
             tbodyElem.innerHTML = registros.map((item, index) => {
                 const esLimpia = item.categoria === 'limpia';
+                const puntosReales = Number.isNaN(Number(item.puntosPosibles)) ? 0 : Number(item.puntosPosibles);
 
                 const badgeCategoria = esLimpia
                     ? '<span class="px-2 py-0.5 text-xs font-semibold bg-slate-700 text-slate-300 rounded">Limpia</span>'
                     : `<span class="px-2 py-0.5 text-xs font-semibold bg-rose-500/20 text-rose-300 rounded">${item.categoria.toUpperCase()}</span>`;
 
-                const infoZona = item.zonaRestringida 
-                    ? `<span class="text-[10px] block font-mono text-emerald-400">X:${item.zonaRestringida.x}% Y:${item.zonaRestringida.y}% W:${item.zonaRestringida.ancho}% H:${item.zonaRestringida.alto}%</span>` 
+                const infoZona = item.zonaRestringida
+                    ? `<span class="text-[10px] block font-mono text-emerald-400">X:${item.zonaRestringida.x}% Y:${item.zonaRestringida.y}% W:${item.zonaRestringida.ancho}% H:${item.zonaRestringida.alto}%</span>`
                     : '<span class="text-[10px] block text-slate-500">N/A</span>';
 
                 return `
@@ -313,7 +329,7 @@ async function actualizarResumenTabla() {
                         <td class="px-4 py-3 font-medium text-white">${item.nombreArticulo} ${infoZona}</td>
                         <td class="px-4 py-3 text-xs font-mono text-slate-400">${item.nombreArchivoOriginal}</td>
                         <td class="px-4 py-3">${badgeCategoria}</td>
-                        <td class="px-4 py-3 text-center font-semibold text-emerald-400">${item.puntosPosibles} pts</td>
+                        <td class="px-4 py-3 text-center font-semibold text-emerald-400">${puntosReales} pts</td>
                         <td class="px-4 py-3 text-center">
                             <button type="button" onclick="eliminarImagenIndividual('${item.id}', '${item.nombreArticulo}')" class="p-1.5 bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white rounded-lg transition" title="Eliminar">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
