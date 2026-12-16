@@ -13,6 +13,14 @@ function limpiarTemporizadorInspeccion() {
     }
 }
 
+function parsearPuntosSeguro(valor, valorPorDefecto = 0) {
+    if (valor === undefined || valor === null || String(valor).trim() === '') {
+        return valorPorDefecto;
+    }
+    const numero = parseInt(valor, 10);
+    return Number.isNaN(numero) ? valorPorDefecto : numero;
+}
+
 function abrirDB() {
     return new Promise((resolve, reject) => {
         const request = indexedDB.open(DB_NAME, DB_VERSION);
@@ -36,7 +44,7 @@ async function obtenerTodasImagenesDB() {
             const request = store.getAll();
             request.onsuccess = () => {
                 const datos = request.result || [];
-                datos.sort((a, b) => 
+                datos.sort((a, b) =>
                     (a.nombreArchivoOriginal || '').localeCompare(b.nombreArchivoOriginal || '', undefined, { numeric: true, sensitivity: 'base' })
                 );
                 resolve(datos);
@@ -85,7 +93,7 @@ async function iniciarPruebaOperador(e) {
     document.getElementById('badge-operador').classList.remove('hidden');
 
     await prepararNuevaPrueba();
-    
+
     if (estadoPrueba.maletasLista.length === 0) {
         alert("No hay imágenes cargadas en el sistema. Configura el Módulo Administrador.");
         return;
@@ -104,7 +112,7 @@ async function iniciarPruebaOperador(e) {
 async function prepararNuevaPrueba() {
     limpiarTemporizadorInspeccion();
     const maletasCargadas = await obtenerTodasImagenesDB();
-    estadoPrueba.maletasLista = [...maletasCargadas]; 
+    estadoPrueba.maletasLista = [...maletasCargadas];
     estadoPrueba.indiceActual = 0;
     estadoPrueba.puntajeTotal = 0;
     estadoPrueba.puntajeMaximoPosible = 0;
@@ -112,7 +120,7 @@ async function prepararNuevaPrueba() {
     window.historialEvaluacion = [];
 
     estadoPrueba.maletasLista.forEach(m => {
-        estadoPrueba.puntajeMaximoPosible += (parseInt(m.puntosPosibles) || 10);
+        estadoPrueba.puntajeMaximoPosible += parsearPuntosSeguro(m.puntosPosibles, 0);
     });
 }
 
@@ -126,18 +134,18 @@ function cargarMaletaActual() {
 
     const maleta = estadoPrueba.maletasLista[estadoPrueba.indiceActual];
     const imgElem = document.getElementById('img-maleta');
-    
+
     imgElem.src = maleta.imagenOriginal;
 
     document.getElementById('contador-maletas').innerText = `${estadoPrueba.indiceActual + 1} / ${estadoPrueba.maletasLista.length}`;
-    
+
     estadoPrueba.posicionX = 105;
     estadoPrueba.enPausa = false;
     estadoPrueba.pausaConsumida = false;
     estadoPrueba.modoInspeccionActivo = false;
     estadoPrueba.evaluadoActual = false;
     estadoPrueba.clicRealizadoEnInspeccion = false;
-    
+
     document.getElementById('badge-pausa')?.classList.add('hidden');
     document.getElementById('overlay-instruccion-clic')?.classList.add('hidden');
 
@@ -192,7 +200,7 @@ function evaluarRespuesta(decision) {
     if (estadoPrueba.evaluadoActual && decision !== 'OMISION') return;
 
     const maleta = estadoPrueba.maletasLista[estadoPrueba.indiceActual];
-    const ptsBase = parseInt(maleta.puntosPosibles) || 10;
+    const ptsBase = parsearPuntosSeguro(maleta.puntosPosibles, 0);
     const requiereInspeccion = (maleta.categoria && maleta.categoria !== 'limpia');
 
     if (decision === 'LIMPIA') {
@@ -201,7 +209,6 @@ function evaluarRespuesta(decision) {
         estadoPrueba.modoInspeccionActivo = false;
 
         if (!requiereInspeccion) {
-            // Maleta limpia: ya sea de inicio o tras rectificar desde inspección, obtiene sus puntos
             const ptsObtenidos = ptsBase;
             estadoPrueba.puntajeTotal += ptsObtenidos;
             estadoPrueba.aciertosCorrectos++;
@@ -214,7 +221,6 @@ function evaluarRespuesta(decision) {
                 puntosObtenidos: ptsObtenidos
             });
         } else {
-            // Amenaza real dejada pasar (Omisión)
             window.historialEvaluacion.push({
                 articulo: maleta.nombreArticulo || 'Amenaza No Detectada',
                 esLimpia: false,
@@ -233,8 +239,6 @@ function evaluarRespuesta(decision) {
         estadoPrueba.clicRealizadoEnInspeccion = false;
         document.getElementById('overlay-instruccion-clic')?.classList.remove('hidden');
 
-        // Si es maleta limpia, hace una pausa breve y reanuda su curso normal;
-        // si no hace clic erróneo, al dejarla ir conservará sus puntos.
         if (!requiereInspeccion) {
             temporizadorInspeccionLimpia = setTimeout(() => {
                 if (!estadoPrueba.evaluadoActual && estadoPrueba.modoInspeccionActivo) {
@@ -281,7 +285,7 @@ function evaluarClicMaleta(evento) {
     estadoPrueba.clicRealizadoEnInspeccion = true;
     estadoPrueba.evaluadoActual = true;
     const maleta = estadoPrueba.maletasLista[estadoPrueba.indiceActual];
-    const ptsBase = parseInt(maleta.puntosPosibles) || 10;
+    const ptsBase = parsearPuntosSeguro(maleta.puntosPosibles, 0);
     const esLimpia = (!maleta.categoria || maleta.categoria === 'limpia');
 
     const img = evento.target;
@@ -329,7 +333,6 @@ function evaluarClicMaleta(evento) {
         estadoPrueba.puntajeTotal += ptsObtenidos;
         mostrarFeedbackVisual(evento.clientX, evento.clientY, true);
     } else {
-        // Error al hacer clic sobre maleta limpia o fuera del área de amenaza: -2 puntos
         ptsObtenidos = -PENALIZACION_GENERAL;
         estadoPrueba.puntajeTotal += ptsObtenidos;
         mostrarFeedbackVisual(evento.clientX, evento.clientY, false);
@@ -460,8 +463,8 @@ function descargarReportePDF() {
         const numImagen = String(index + 1).padStart(2, '0');
         const articulo = item.articulo || 'Sin Amenaza';
         const resultado = item.acierto ? 'Acierto' : 'Fallo';
-        const ptsPosibles = item.puntosPosibles || 10;
-        const ptsObtenidos = item.puntosObtenidos || 0;
+        const ptsPosibles = parsearPuntosSeguro(item.puntosPosibles, 0);
+        const ptsObtenidos = parsearPuntosSeguro(item.puntosObtenidos, 0);
 
         return [numImagen, articulo, resultado, ptsPosibles, ptsObtenidos];
     });
