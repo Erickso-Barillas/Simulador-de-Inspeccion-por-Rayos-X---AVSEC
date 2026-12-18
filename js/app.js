@@ -331,11 +331,9 @@ function evaluarClicMaleta(evento) {
         ptsObtenidos = ptsBase;
         estadoPrueba.aciertosCorrectos++;
         estadoPrueba.puntajeTotal += ptsObtenidos;
-        mostrarFeedbackVisual(evento.clientX, evento.clientY, true);
     } else {
         ptsObtenidos = -PENALIZACION_GENERAL;
         estadoPrueba.puntajeTotal += ptsObtenidos;
-        mostrarFeedbackVisual(evento.clientX, evento.clientY, false);
     }
 
     window.historialEvaluacion.push({
@@ -355,18 +353,7 @@ function evaluarClicMaleta(evento) {
 }
 
 function mostrarFeedbackVisual(posX, posY, esCorrecto) {
-    const marcador = document.createElement("div");
-    marcador.style.position = "fixed";
-    marcador.style.left = `${posX - 12}px`;
-    marcador.style.top = `${posY - 12}px`;
-    marcador.style.width = "24px";
-    marcador.style.height = "24px";
-    marcador.style.borderRadius = "50%";
-    marcador.style.border = "2px solid white";
-    marcador.style.backgroundColor = esCorrecto ? "rgba(76, 175, 80, 0.9)" : "rgba(244, 67, 54, 0.9)";
-    marcador.style.zIndex = "1000";
-    document.body.appendChild(marcador);
-    setTimeout(() => marcador.remove(), 600);
+    // Indicador visual deshabilitado para evaluación ciega
 }
 
 function siguienteMaleta() {
